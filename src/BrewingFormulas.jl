@@ -73,6 +73,7 @@ export utilization, isomerization_rate, isomerization_factor, alpha_acid_mass,
 # mash
 export strike_temperature, infusion_volume, mash_thickness, mash_volume
 export grain_absorption, moisture_water
+export GRAIN_HEAT, WATER_SPECIFIC_HEAT, EXTRACT_SPECIFIC_HEAT, ETHANOL_SPECIFIC_HEAT
 
 # boil and volumes
 export water_density, volume_at_temperature, evaporated_volume
