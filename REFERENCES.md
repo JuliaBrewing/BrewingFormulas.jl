@@ -39,6 +39,10 @@ verified for this package:
 | Pellet factor +10% | `factor` keyword (BrewQuiver: `HOP_FORM_FACTORS`) | homebrewing convention, not part of Tinseth's model | no | not found |
 | IBU = 1 mg/L of iso-alpha acids | `ibu` | usual approximation | — | — |
 | Strike temperature, infusion | `strike_temperature`, `infusion_volume` | [Palmer] | no | secondary |
+| Specific heat of grain, 0.4 of water | `GRAIN_HEAT` | [Palmer] | no | secondary |
+| Specific heat of water | `WATER_SPECIFIC_HEAT` | IAPWS-95, [WagnerPruss2002], via [NISTfluid] | — | original (tables) |
+| Heat capacity of dissolved extract | `EXTRACT_SPECIFIC_HEAT` | apparent molar heat capacity of aqueous sucrose, [Brown2005] | no | secondary (data) |
+| Specific heat of ethanol | `ETHANOL_SPECIFIC_HEAT` | Petrov et al. (1989), via [NISTethanol] | no | secondary |
 | Grain displacement 0.67 L/kg | `mash_volume` | [BYOwater] | no | secondary |
 | Grain absorption | `grain_absorption` | rule of thumb ≈ 0.83 L/kg [AHAbiab]; software 0.7–1.2 L/kg | no | secondary |
 | Residual CO₂ | `residual_co2` | [Hall1995] Eq. 26 | no | original |
@@ -58,6 +62,10 @@ verified for this package:
 - **[BF2012]** "On the relationship between Plato and specific gravity", Brewer's Friend,
   31 October 2012,
   <https://www.brewersfriend.com/2012/10/31/on-the-relationship-between-plato-and-specific-gravity>.
+- **[Brown2005]** B. R. Brown, S. P. Ziemer, T. L. Niederhauser and E. M. Woolley, "Apparent
+  molar volumes and apparent molar heat capacities of aqueous D(+)-cellobiose, D(+)-maltose,
+  and sucrose at temperatures from (278.15 to 393.15) K and at the pressure 0.35 MPa",
+  *J. Chem. Thermodyn.* 37 (2005) 843–853, <https://doi.org/10.1016/j.jct.2004.12.004>.
 - **[BYOcal]** "Counting Calories & Carbs", *Brew Your Own*,
   <https://byo.com/articles/counting-calories-carbs/>.
 - **[BYOwater]** "Calculating Water Usage", *Brew Your Own*,
@@ -89,6 +97,10 @@ verified for this package:
   Brewers Publications, 2003.
 - **[Oliver2011]** G. Oliver (ed.), *The Oxford Companion to Beer*, Oxford University Press,
   2011.
+- **[NISTethanol]** NIST Chemistry WebBook, SRD 69, ethanol, condensed phase heat capacity,
+  <https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=2>.
+- **[NISTfluid]** NIST Chemistry WebBook, SRD 69, "Thermophysical Properties of Fluid
+  Systems", <https://webbook.nist.gov/chemistry/fluid/>.
 - **[Palmer2016]** J. Palmer, "And Plan B: Exploring the effect of residual alkalinity",
   ASBC Annual Meeting 2016,
   <https://www.asbcnet.org/events/archives/2016/proceedings/Documents/GC_Water_Palmer.pdf>,
@@ -111,6 +123,9 @@ verified for this package:
   Python BrewQuiver).
 - **[Tinseth]** G. Tinseth, hop utilization page, <http://www.realbeer.com/hops/research.html>
   (retired site).
+- **[WagnerPruss2002]** W. Wagner and A. Pruß, "The IAPWS Formulation 1995 for the
+  Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use",
+  *J. Phys. Chem. Ref. Data* 31 (2002) 387–535, <https://doi.org/10.1063/1.1461829>.
 - **[White2010]** C. White, J. Zainasheff, *Yeast: The Practical Guide to Beer Fermentation*,
   Brewers Publications, 2010.
 

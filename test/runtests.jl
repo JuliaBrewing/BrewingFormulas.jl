@@ -159,6 +159,13 @@ end
     @test (0.4 * 5 + mw) * 50 + mi * 100 ≈ (0.4 * 5 + mw + mi) * 67
     @test_throws ArgumentError infusion_volume(50u"°C", 67u"°C", 15u"L", 5u"kg";
                                                infusion_temperature = 60u"°C")
+    # specific heats: the ones quoted, and the default of the heat balances
+    @test GRAIN_HEAT == 0.4
+    @test WATER_SPECIFIC_HEAT ≈ 4.1841u"J/(g*K)"
+    @test EXTRACT_SPECIFIC_HEAT ≈ 646.0u"J/K" / 342.30u"g" rtol = 1e-3
+    @test ETHANOL_SPECIFIC_HEAT ≈ 112.4u"J/K" / 46.068u"g" rtol = 1e-3
+    @test strike_temperature(67u"°C", 20u"°C", 15u"L", 5u"kg") ==
+          strike_temperature(67u"°C", 20u"°C", 15u"L", 5u"kg"; grain_heat = 0.4)
     @test mash_thickness(15u"L", 5u"kg") ≈ 3u"L/kg"
     @test mash_volume(15u"L", 5u"kg") ≈ 18.35u"L"
     @test grain_absorption(5u"kg") ≈ 5u"L"

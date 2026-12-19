@@ -71,7 +71,8 @@ attribution was checked.
 - **Color:** `mcu`, `srm`, `wort_color`, `srm_rgb`, `srm_hex`.
 - **Bitterness:** `utilization`, `alpha_acid_mass`, `isomerized_alpha_acids`, `ibu`.
 - **Mash:** `strike_temperature`, `infusion_volume`, `mash_thickness`, `mash_volume`,
-  `grain_absorption`, `moisture_water`.
+  `grain_absorption`, `moisture_water`; specific heats `GRAIN_HEAT`, `WATER_SPECIFIC_HEAT`,
+  `EXTRACT_SPECIFIC_HEAT`, `ETHANOL_SPECIFIC_HEAT`.
 - **Boil and volumes:** `water_density`, `volume_at_temperature`, `evaporated_volume`.
 - **Carbonation:** `residual_co2`, `priming_sugar` (with `Sucrose`, `Glucose`, `CornSugar`,
   `PrimingSugar(yield)`), `carbonation_pressure`, `carbonation_level`.
