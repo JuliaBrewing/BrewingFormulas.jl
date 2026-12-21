@@ -273,4 +273,47 @@ Calculator("srm_rgb", "color", "Color for display",
      Output("g", "Green", "", 0, x -> Float64(srm_rgb(x * u"SRM")[2])),
      Output("b", "Blue", "", 0, x -> Float64(srm_rgb(x * u"SRM")[3]))]),
 
+# ---- Mash
+
+Calculator("strike_temperature", "mash", "Strike water temperature",
+    [Input("target", "Mash temperature", "°C", 67, 30, 80, 0.5),
+     Input("grain_temperature", "Grain temperature", "°C", 20, 0, 40, 0.5),
+     Input("water", "Water", "L", 15, 1, 1000, 0.5),
+     Input("grain", "Grain", "kg", 5, 0, 500, 0.1),
+     Input("grain_heat", "Specific heat of the grain (relative)", "", GRAIN_HEAT, 0.2, 0.6, 0.01)],
+    [Output("strike", "Strike water", "°C", 1,
+            (t, tg, w, g, c) -> ustrip(u"°C", strike_temperature(t * u"°C", tg * u"°C", w * u"L",
+                                                                 g * u"kg"; grain_heat = c)))]),
+
+Calculator("infusion_volume", "mash", "Infusion to raise the mash temperature",
+    [Input("current", "Mash temperature", "°C", 50, 30, 80, 0.5),
+     Input("target", "Target temperature", "°C", 67, 30, 80, 0.5),
+     Input("water", "Water in the mash", "L", 15, 1, 1000, 0.5),
+     Input("grain", "Grain", "kg", 5, 0, 500, 0.1),
+     Input("infusion_temperature", "Infusion temperature", "°C", 100, 60, 100, 0.5)],
+    [Output("volume", "Infusion", "L", 2,
+            (t1, t2, w, g, ti) -> ustrip(u"L", infusion_volume(t1 * u"°C", t2 * u"°C", w * u"L",
+                                                               g * u"kg"; infusion_temperature = ti * u"°C")))]),
+
+Calculator("mash_volume", "mash", "Thickness and volume of a mash",
+    [Input("water", "Water", "L", 15, 0, 1000, 0.5),
+     Input("grain", "Grain", "kg", 5, 0.1, 500, 0.1),
+     Input("displacement", "Displacement of the grain", "L/kg", 0.67, 0.5, 1, 0.01)],
+    [Output("thickness", "Thickness", "L/kg", 2,
+            (w, g, d) -> ustrip(u"L/kg", mash_thickness(w * u"L", g * u"kg"))),
+     Output("volume", "Volume of the mash", "L", 2,
+            (w, g, d) -> ustrip(u"L", mash_volume(w * u"L", g * u"kg"; displacement = d * u"L/kg")))]),
+
+Calculator("grain_absorption", "mash", "Liquid retained by the grain",
+    [Input("grain", "Grain", "kg", 5, 0, 500, 0.1),
+     Input("rate", "Absorption", "L/kg", 1.0, 0.5, 1.5, 0.01)],
+    [Output("volume", "Retained", "L", 2,
+            (g, r) -> ustrip(u"L", grain_absorption(g * u"kg"; rate = r * u"L/kg")))]),
+
+Calculator("moisture_water", "mash", "Water brought by the moisture of the grain",
+    [Input("grain", "Grain", "kg", 5, 0, 500, 0.1),
+     Input("moisture", "Moisture", "%", 4, 0, 20, 0.1)],
+    [Output("volume", "Water", "L", 3,
+            (g, w) -> ustrip(u"L", moisture_water(g * u"kg", w * u"percent")))]),
+
 ]
