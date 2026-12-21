@@ -67,6 +67,7 @@ const ABV_MODELS = ["Balling" => Balling(), "Simple" => SimpleABV()]
 const REFRACTOMETER_MODELS = ["Terrill cubic" => TerrillCubic(), "Terrill linear" => TerrillLinear()]
 const COLOR_MODELS = ["Morey" => Morey(), "Daniels" => Daniels(), "Mosher" => Mosher(),
                       "Druey-Daniels" => DrueyDaniels(), "Druey-Noonan" => DrueyNoonan()]
+const SUGARS = ["Sucrose" => Sucrose(), "Glucose" => Glucose(), "Corn sugar" => CornSugar()]
 
 const CALCULATORS = Calculator[
 
@@ -343,5 +344,35 @@ Calculator("evaporation_fraction", "boil", "Evaporation at a fraction per hour",
      Input("time", "Boil time", "min", 60, 0, 180, 1)],
     [Output("evaporated", "Evaporated", "L", 2,
             (v, r, t) -> ustrip(u"L", evaporated_volume(v * u"L", r * u"percent/hr", t * u"minute")))]),
+
+# ---- Carbonation
+
+Calculator("residual_co2", "carbonation", "Residual CO₂ after fermentation",
+    [Input("temperature", "Highest temperature after fermentation", "°C", 20, 0, 30, 0.5)],
+    [Output("co2", "Residual CO₂", "vols", 2,
+            T -> ustrip(u"vols", residual_co2(T * u"°C")))]),
+
+Calculator("priming_sugar", "carbonation", "Priming sugar",
+    [Input("volume", "Beer", "L", 20, 0, 1000, 0.5),
+     Input("target", "Target carbonation", "vols", 2.5, 1, 4.5, 0.05),
+     Input("temperature", "Highest temperature after fermentation", "°C", 20, 0, 30, 0.5)],
+    [Output("sugar", "Sugar", "g", 1,
+            (s, v, c, T) -> ustrip(u"g", priming_sugar(s, v * u"L", c * u"vols", T * u"°C"))),
+     Output("yield", "CO₂ per g of sugar", "g", 3, (s, v, c, T) -> co2_yield(s))];
+    models = SUGARS),
+
+Calculator("carbonation_pressure", "carbonation", "Pressure for forced carbonation",
+    [Input("level", "Carbonation", "vols", 2.5, 1, 4.5, 0.05),
+     Input("temperature", "Temperature", "°C", 4, 0, 25, 0.5)],
+    [Output("pressure", "Gauge pressure", "psi", 1,
+            (c, T) -> ustrip(u"psi", carbonation_pressure(c * u"vols", T * u"°C"))),
+     Output("bar", "Gauge pressure", "bar", 2,
+            (c, T) -> ustrip(u"bar", carbonation_pressure(c * u"vols", T * u"°C")))]),
+
+Calculator("carbonation_level", "carbonation", "Carbonation under a pressure",
+    [Input("pressure", "Gauge pressure", "psi", 12, 0, 40, 0.5),
+     Input("temperature", "Temperature", "°C", 4, 0, 25, 0.5)],
+    [Output("level", "Carbonation", "vols", 2,
+            (p, T) -> ustrip(u"vols", carbonation_level(p * u"psi", T * u"°C")))]),
 
 ]
