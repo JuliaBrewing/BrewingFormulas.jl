@@ -62,6 +62,7 @@ Calculator(id, section, title, inputs, outputs; models = nothing) =
                models === nothing ? nothing : collect(Pair{String, Any}, models))
 
 const BITTERNESS_MODELS = ["Tinseth" => Tinseth(), "Rager" => Rager()]
+const GRAVITY_MODELS = ["Quadratic" => SugarGravityQuad(), "Rational" => SugarGravity()]
 
 const CALCULATORS = Calculator[
 
@@ -101,5 +102,75 @@ Calculator("ibu", "bitterness", "Bitterness of a hop addition",
             (m, g, a, sg, t, v, f) -> ustrip(u"IBU", ibu(m, g * u"g", a * u"percent",
                 sg * u"sg", t * u"minute", v * u"L"; factor = f)))];
     models = BITTERNESS_MODELS),
+
+
+# ---- Gravity and extract
+
+Calculator("sg_to_plato", "gravity", "From specific gravity to degrees Plato",
+    [Input("gravity", "Gravity", "sg", 1.050, 1.000, 1.150, 0.001)],
+    [Output("plato", "Gravity", "°P", 2, (m, sg) -> ustrip(u"°P", plato(sg * u"sg"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("plato_to_sg", "gravity", "From degrees Plato to specific gravity",
+    [Input("plato", "Gravity", "°P", 12, 0, 35, 0.1)],
+    [Output("sg", "Gravity", "sg", 4, (m, p) -> ustrip(u"sg", specific_gravity(p * u"°P"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("extract_mass", "gravity", "Extract in a wort",
+    [Input("volume", "Volume", "L", 20, 0, 1000, 1),
+     Input("plato", "Gravity", "°P", 12, 0, 35, 0.1)],
+    [Output("extract", "Extract", "kg", 3,
+            (m, v, p) -> ustrip(u"kg", extract_mass(v * u"L", p * u"°P"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("gravity_from_extract", "gravity", "Gravity of a wort from its extract",
+    [Input("extract", "Extract", "kg", 2.5, 0, 200, 0.01),
+     Input("volume", "Volume", "L", 20, 1, 1000, 1)],
+    [Output("plato", "Gravity", "°P", 2,
+            (m, e, v) -> ustrip(u"°P", gravity_from_extract(e * u"kg", v * u"L"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("volume_for_gravity", "gravity", "Dilution or concentration to a target gravity",
+    [Input("volume", "Volume", "L", 20, 1, 1000, 1),
+     Input("gravity", "Gravity", "sg", 1.060, 1.000, 1.150, 0.001),
+     Input("target", "Target gravity", "sg", 1.050, 1.001, 1.150, 0.001)],
+    [Output("volume", "Final volume", "L", 2,
+            (m, v, sg, t) -> ustrip(u"L", volume_for_gravity(v * u"L", sg * u"sg", t * u"sg"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("solution", "gravity", "Wort from water and extract",
+    [Input("water", "Water", "L", 20, 0, 1000, 1),
+     Input("extract", "Extract", "kg", 2.5, 0, 200, 0.01)],
+    [Output("plato", "Gravity", "°P", 2,
+            (m, w, e) -> ustrip(u"°P", solution_gravity(w * u"L", e * u"kg"; eq = m))),
+     Output("volume", "Volume", "L", 2,
+            (m, w, e) -> ustrip(u"L", solution_volume(w * u"L", e * u"kg"; eq = m)))];
+    models = GRAVITY_MODELS),
+
+Calculator("hydrometer_correction", "gravity", "Hydrometer temperature correction",
+    [Input("reading", "Reading", "sg", 1.046, 0.990, 1.150, 0.001),
+     Input("temperature", "Temperature of the sample", "°C", 30, 0, 60, 0.5),
+     Input("calibration", "Calibration temperature", "°C", 20, 10, 25, 0.5)],
+    [Output("gravity", "Corrected gravity", "sg", 4,
+            (r, t, c) -> ustrip(u"sg", hydrometer_correction(r * u"sg", t * u"°C";
+                                                            calibration = c * u"°C")))]),
+
+Calculator("potential_from_yield", "gravity", "Potential of a fermentable from its yield",
+    [Input("yield", "Yield", "%", 80, 0, 100, 0.5)],
+    [Output("potential", "Potential", "sg", 4,
+            y -> ustrip(u"sg", potential_from_yield(y * u"percent")))]),
+
+Calculator("yield_from_potential", "gravity", "Yield of a fermentable from its potential",
+    [Input("potential", "Potential", "sg", 1.037, 1.000, 1.047, 0.001)],
+    [Output("yield", "Yield", "%", 1,
+            p -> ustrip(u"percent", yield_from_potential(p * u"sg")))]),
+
+Calculator("potential_extract", "gravity", "Potential extract of a fermentable",
+    [Input("mass", "Fermentable", "kg", 5, 0, 500, 0.1),
+     Input("yield", "Yield (dry basis)", "%", 80, 0, 100, 0.5),
+     Input("moisture", "Moisture", "%", 4, 0, 20, 0.1)],
+    [Output("extract", "Extract", "kg", 3,
+            (g, y, w) -> ustrip(u"kg", potential_extract(g * u"kg", y * u"percent";
+                                                        moisture = w * u"percent")))]),
 
 ]

@@ -17,9 +17,12 @@ module Entries end
 # the models of a calculator, or a single unnamed "model" for a calculator without them
 _models(c::Calculator) = c.models === nothing ? Pair{String, Any}["" => nothing] : c.models
 
-# the name of the entry of a calculator, model and output: `ibu__Tinseth__ibu`
+# the name of the entry of a calculator, model and output: `ibu__Tinseth__ibu`; the name of
+# the model keeps only its letters, digits and underscores (`Lactic acid 88%` gives
+# `Lactic_acid_88_`)
 export_name(c::Calculator, model::String, o::Output) =
-    isempty(model) ? "$(c.id)__$(o.name)" : "$(c.id)__$(model)__$(o.name)"
+    isempty(model) ? "$(c.id)__$(o.name)" :
+    "$(c.id)__$(replace(model, r"[^A-Za-z0-9_]" => "_"))__$(o.name)"
 
 # defines the entries of a calculator in `Entries`, returning their names and functions
 function define_entries(c::Calculator)
