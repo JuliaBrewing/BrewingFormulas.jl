@@ -316,4 +316,32 @@ Calculator("moisture_water", "mash", "Water brought by the moisture of the grain
     [Output("volume", "Water", "L", 3,
             (g, w) -> ustrip(u"L", moisture_water(g * u"kg", w * u"percent")))]),
 
+# ---- Boil and volumes
+
+Calculator("water_density", "boil", "Density of water",
+    [Input("temperature", "Temperature", "°C", 20, 0, 100, 0.5)],
+    [Output("density", "Density", "kg/L", 5,
+            T -> ustrip(u"kg/L", water_density(T * u"°C")))]),
+
+Calculator("volume_at_temperature", "boil", "Volume at another temperature",
+    [Input("volume", "Volume", "L", 25, 0, 1000, 0.5),
+     Input("from", "Measured at", "°C", 100, 0, 100, 0.5),
+     Input("to", "Volume at", "°C", 20, 0, 100, 0.5)],
+    [Output("volume", "Volume", "L", 2,
+            (v, a, b) -> ustrip(u"L", volume_at_temperature(v * u"L", a * u"°C", b * u"°C")))]),
+
+Calculator("evaporation_rate", "boil", "Evaporation at a rate in liters per hour",
+    [Input("volume", "Volume before the boil", "L", 25, 0, 1000, 0.5),
+     Input("rate", "Evaporation rate", "L/h", 4, 0, 50, 0.1),
+     Input("time", "Boil time", "min", 60, 0, 180, 1)],
+    [Output("evaporated", "Evaporated", "L", 2,
+            (v, r, t) -> ustrip(u"L", evaporated_volume(v * u"L", r * u"L/hr", t * u"minute")))]),
+
+Calculator("evaporation_fraction", "boil", "Evaporation at a fraction per hour",
+    [Input("volume", "Volume before the boil", "L", 25, 0, 1000, 0.5),
+     Input("rate", "Evaporation rate", "%/h", 10, 0, 50, 0.5),
+     Input("time", "Boil time", "min", 60, 0, 180, 1)],
+    [Output("evaporated", "Evaporated", "L", 2,
+            (v, r, t) -> ustrip(u"L", evaporated_volume(v * u"L", r * u"percent/hr", t * u"minute")))]),
+
 ]
