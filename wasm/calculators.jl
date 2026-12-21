@@ -65,6 +65,8 @@ const BITTERNESS_MODELS = ["Tinseth" => Tinseth(), "Rager" => Rager()]
 const GRAVITY_MODELS = ["Quadratic" => SugarGravityQuad(), "Rational" => SugarGravity()]
 const ABV_MODELS = ["Balling" => Balling(), "Simple" => SimpleABV()]
 const REFRACTOMETER_MODELS = ["Terrill cubic" => TerrillCubic(), "Terrill linear" => TerrillLinear()]
+const COLOR_MODELS = ["Morey" => Morey(), "Daniels" => Daniels(), "Mosher" => Mosher(),
+                      "Druey-Daniels" => DrueyDaniels(), "Druey-Noonan" => DrueyNoonan()]
 
 const CALCULATORS = Calculator[
 
@@ -236,5 +238,39 @@ Calculator("refractometer_final_gravity", "refractometer", "Final gravity from r
     [Output("fg", "Final gravity", "sg", 4,
             (m, i, f, w) -> ustrip(u"sg", refractometer_final_gravity(m, i * u"Brix", f * u"Brix"; wcf = w)))];
     models = REFRACTOMETER_MODELS),
+
+# ---- Color
+
+Calculator("mcu", "color", "Malt color units",
+    [Input("mass", "Grain", "kg", 4, 0, 500, 0.1),
+     Input("color", "Color of the grain", "°L", 3, 1, 600, 1),
+     Input("volume", "Volume of wort", "L", 20, 1, 1000, 1)],
+    [Output("mcu", "Malt color units", "MCU", 2,
+            (g, c, v) -> mcu(g * u"kg", c * u"°L", v * u"L"))]),
+
+Calculator("srm", "color", "Color from malt color units",
+    [Input("mcu", "Malt color units", "MCU", 10, 0, 200, 0.5)],
+    [Output("srm", "Color", "SRM", 1, (m, x) -> ustrip(u"SRM", srm(m, x))),
+     Output("ebc", "Color", "EBC", 1, (m, x) -> ustrip(u"EBC", srm(m, x)))];
+    models = COLOR_MODELS),
+
+Calculator("wort_color", "color", "Color of a wort from its grains",
+    [Input("mass1", "Grain 1", "kg", 4, 0, 500, 0.1),
+     Input("color1", "Color of grain 1", "°L", 3, 1, 600, 1),
+     Input("mass2", "Grain 2", "kg", 0.3, 0, 500, 0.05),
+     Input("color2", "Color of grain 2", "°L", 60, 1, 600, 1),
+     Input("mass3", "Grain 3", "kg", 0, 0, 500, 0.05),
+     Input("color3", "Color of grain 3", "°L", 300, 1, 600, 1),
+     Input("volume", "Volume of wort", "L", 20, 1, 1000, 1)],
+    [Output("srm", "Color", "SRM", 1,
+            (m, g1, c1, g2, c2, g3, c3, v) -> ustrip(u"SRM", wort_color(m,
+                [g1 * u"kg" => c1 * u"°L", g2 * u"kg" => c2 * u"°L", g3 * u"kg" => c3 * u"°L"], v * u"L")))];
+    models = COLOR_MODELS),
+
+Calculator("srm_rgb", "color", "Color for display",
+    [Input("srm", "Color", "SRM", 10, 1, 40, 0.5)],
+    [Output("r", "Red", "", 0, x -> Float64(srm_rgb(x * u"SRM")[1])),
+     Output("g", "Green", "", 0, x -> Float64(srm_rgb(x * u"SRM")[2])),
+     Output("b", "Blue", "", 0, x -> Float64(srm_rgb(x * u"SRM")[3]))]),
 
 ]
