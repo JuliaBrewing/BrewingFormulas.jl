@@ -64,6 +64,7 @@ Calculator(id, section, title, inputs, outputs; models = nothing) =
 const BITTERNESS_MODELS = ["Tinseth" => Tinseth(), "Rager" => Rager()]
 const GRAVITY_MODELS = ["Quadratic" => SugarGravityQuad(), "Rational" => SugarGravity()]
 const ABV_MODELS = ["Balling" => Balling(), "Simple" => SimpleABV()]
+const REFRACTOMETER_MODELS = ["Terrill cubic" => TerrillCubic(), "Terrill linear" => TerrillLinear()]
 
 const CALCULATORS = Calculator[
 
@@ -219,5 +220,21 @@ Calculator("calories", "attenuation", "Calories of a beer",
      Input("volume", "Volume", "mL", 330, 0, 2000, 10)],
     [Output("energy", "Energy", "kcal", 0,
             (og, fg, v) -> ustrip(u"kcal", calories(og * u"sg", fg * u"sg", v * u"mL")))]),
+
+# ---- Refractometer
+
+Calculator("refractometer_gravity", "refractometer", "Gravity of an unfermented wort",
+    [Input("reading", "Reading", "Brix", 12, 0, 35, 0.1),
+     Input("wcf", "Wort correction factor", "", 1.04, 0.9, 1.2, 0.01)],
+    [Output("plato", "Gravity", "°P", 2,
+            (r, w) -> ustrip(u"°P", refractometer_gravity(r * u"Brix"; wcf = w)))]),
+
+Calculator("refractometer_final_gravity", "refractometer", "Final gravity from refractometer readings",
+    [Input("initial", "Reading before fermentation", "Brix", 12, 0, 35, 0.1),
+     Input("final", "Reading of the beer", "Brix", 6.5, 0, 35, 0.1),
+     Input("wcf", "Wort correction factor", "", 1.04, 0.9, 1.2, 0.01)],
+    [Output("fg", "Final gravity", "sg", 4,
+            (m, i, f, w) -> ustrip(u"sg", refractometer_final_gravity(m, i * u"Brix", f * u"Brix"; wcf = w)))];
+    models = REFRACTOMETER_MODELS),
 
 ]
