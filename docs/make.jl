@@ -65,5 +65,5 @@ makedocs(;
 deploydocs(;
     repo = "github.com/JuliaBrewing/BrewingFormulas.jl",
     devbranch = "main",
-    push_preview = false,
+    push_preview = true,
 )
