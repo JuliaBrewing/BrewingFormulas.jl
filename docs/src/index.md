@@ -61,9 +61,8 @@ quantities, which can be converted to other units with `uconvert`.
   [yeast](yeast.md).
 - [References](references.md): the sources of all the formulas.
 
-The [bitterness](bitterness.md) page has calculators that run the package's own formulas,
-compiled to WebAssembly, in your browser (Chrome or Edge 130, Firefox 134 or Safari 26.2, or
-later).
+Each page of formulas has calculators that run the package's own formulas, compiled to
+WebAssembly, in your browser (Chrome or Edge 130, Firefox 134 or Safari 26.2, or later).
 
 ## License
 

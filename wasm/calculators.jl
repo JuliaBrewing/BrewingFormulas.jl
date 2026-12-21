@@ -68,6 +68,19 @@ const REFRACTOMETER_MODELS = ["Terrill cubic" => TerrillCubic(), "Terrill linear
 const COLOR_MODELS = ["Morey" => Morey(), "Daniels" => Daniels(), "Mosher" => Mosher(),
                       "Druey-Daniels" => DrueyDaniels(), "Druey-Noonan" => DrueyNoonan()]
 const SUGARS = ["Sucrose" => Sucrose(), "Glucose" => Glucose(), "Corn sugar" => CornSugar()]
+const SALTS = ["Gypsum" => Gypsum(), "Calcium chloride" => CalciumChloride(),
+               "Epsom salt" => EpsomSalt(), "Magnesium chloride" => MagnesiumChloride(),
+               "Table salt" => TableSalt(), "Baking soda" => BakingSoda(), "Chalk" => Chalk(),
+               "Slaked lime" => SlakedLime()]
+const ACIDS = ["Lactic acid 88%" => LacticAcid(), "Phosphoric acid 10%" => PhosphoricAcid()]
+
+# the concentration of a salt's ion, in mg/L
+_ion(s, g, L, k) = ustrip(u"mg/L", getfield(ions(s, g * u"g", L * u"L"), k))
+
+# a grist of a pale base malt (default distilled water pH and buffering) and a specialty malt
+_grist(base, spec, spec_ph) =
+    [(mass = base * u"kg", di_ph = BASE_MALT_DI_PH, buffering = MALT_BUFFERING),
+     (mass = spec * u"kg", di_ph = spec_ph, buffering = MALT_BUFFERING)]
 
 const CALCULATORS = Calculator[
 
@@ -383,5 +396,56 @@ Calculator("pitch_cells", "yeast", "Yeast cells to pitch",
      Input("rate", "Pitch rate (million cells/mL/°P)", "", 0.75, 0.25, 2, 0.05)],
     [Output("cells", "Cells", "billion", 0,
             (v, p, r) -> pitch_cells(v * u"L", p * u"°P"; rate = r) / 1e9)]),
+
+# ---- Water
+
+Calculator("alkalinity", "water", "Alkalinity and hardness",
+    [Input("bicarbonate", "Bicarbonate", "mg/L", 122, 0, 1000, 1),
+     Input("calcium", "Calcium", "mg/L", 50, 0, 500, 1),
+     Input("magnesium", "Magnesium", "mg/L", 10, 0, 200, 1)],
+    [Output("alkalinity", "Alkalinity (as CaCO₃)", "mg/L", 1,
+            (b, c, m) -> ustrip(u"mg/L", alkalinity(b * u"mg/L"))),
+     Output("calcium_hardness", "Calcium hardness (as CaCO₃)", "mg/L", 1,
+            (b, c, m) -> ustrip(u"mg/L", calcium_hardness(c * u"mg/L"))),
+     Output("magnesium_hardness", "Magnesium hardness (as CaCO₃)", "mg/L", 1,
+            (b, c, m) -> ustrip(u"mg/L", magnesium_hardness(m * u"mg/L")))]),
+
+Calculator("residual_alkalinity", "water", "Residual alkalinity",
+    [Input("alkalinity", "Alkalinity (as CaCO₃)", "mg/L", 100, 0, 1000, 1),
+     Input("calcium", "Calcium", "mg/L", 50, 0, 500, 1),
+     Input("magnesium", "Magnesium", "mg/L", 10, 0, 200, 1)],
+    [Output("ra", "Residual alkalinity (as CaCO₃)", "mg/L", 1,
+            (a, c, m) -> ustrip(u"mg/L", residual_alkalinity(a * u"mg/L", c * u"mg/L", m * u"mg/L"))),
+     Output("mEq", "Residual alkalinity", "mEq/L", 2,
+            (a, c, m) -> milliequivalents(residual_alkalinity(a * u"mg/L", c * u"mg/L", m * u"mg/L")))]),
+
+Calculator("ions", "water", "Ions added by a salt",
+    [Input("mass", "Salt", "g", 1, 0, 100, 0.1),
+     Input("volume", "Water", "L", 20, 1, 1000, 1)],
+    [Output("calcium", "Ca", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :calcium)),
+     Output("magnesium", "Mg", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :magnesium)),
+     Output("sodium", "Na", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :sodium)),
+     Output("chloride", "Cl", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :chloride)),
+     Output("sulfate", "SO₄", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :sulfate)),
+     Output("alkalinity", "Alkalinity (as CaCO₃)", "mg/L", 1, (s, g, L) -> _ion(s, g, L, :alkalinity))];
+    models = SALTS),
+
+Calculator("acid_milliequivalents", "water", "Milliequivalents of an acid",
+    [Input("volume", "Acid", "mL", 1, 0, 100, 0.1),
+     Input("ph", "pH of the mash", "", 5.4, 4.5, 6.5, 0.05)],
+    [Output("mEq", "Protons", "mEq", 2,
+            (a, v, ph) -> acid_milliequivalents(a, v * u"mL"; ph = ph))];
+    models = ACIDS),
+
+Calculator("mash_ph", "water", "Estimated pH of a mash",
+    [Input("base", "Pale base malt", "kg", 5, 0, 500, 0.1),
+     Input("specialty", "Specialty malt", "kg", 0, 0, 100, 0.05),
+     Input("specialty_ph", "Distilled water pH of the specialty malt", "", 4.5, 3.5, 6, 0.05),
+     Input("water", "Mash water", "L", 15, 1, 1000, 0.5),
+     Input("ra", "Residual alkalinity (as CaCO₃)", "mg/L", 50, -200, 400, 1),
+     Input("lactic", "Lactic acid 88%", "mL", 0, 0, 50, 0.1)],
+    [Output("ph", "Mash pH", "", 2,
+            (b, s, sph, w, ra, l) -> mash_ph(_grist(b, s, sph), w * u"L", ra * u"mg/L";
+                                             acids = [LacticAcid() => l * u"mL"]))]),
 
 ]
