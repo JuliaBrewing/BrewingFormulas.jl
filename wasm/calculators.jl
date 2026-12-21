@@ -375,4 +375,13 @@ Calculator("carbonation_level", "carbonation", "Carbonation under a pressure",
     [Output("level", "Carbonation", "vols", 2,
             (p, T) -> ustrip(u"vols", carbonation_level(p * u"psi", T * u"°C")))]),
 
+# ---- Yeast
+
+Calculator("pitch_cells", "yeast", "Yeast cells to pitch",
+    [Input("volume", "Wort", "L", 20, 0, 1000, 0.5),
+     Input("plato", "Gravity", "°P", 12, 0, 35, 0.1),
+     Input("rate", "Pitch rate (million cells/mL/°P)", "", 0.75, 0.25, 2, 0.05)],
+    [Output("cells", "Cells", "billion", 0,
+            (v, p, r) -> pitch_cells(v * u"L", p * u"°P"; rate = r) / 1e9)]),
+
 ]
