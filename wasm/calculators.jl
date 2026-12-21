@@ -63,6 +63,7 @@ Calculator(id, section, title, inputs, outputs; models = nothing) =
 
 const BITTERNESS_MODELS = ["Tinseth" => Tinseth(), "Rager" => Rager()]
 const GRAVITY_MODELS = ["Quadratic" => SugarGravityQuad(), "Rational" => SugarGravity()]
+const ABV_MODELS = ["Balling" => Balling(), "Simple" => SimpleABV()]
 
 const CALCULATORS = Calculator[
 
@@ -172,5 +173,51 @@ Calculator("potential_extract", "gravity", "Potential extract of a fermentable",
     [Output("extract", "Extract", "kg", 3,
             (g, y, w) -> ustrip(u"kg", potential_extract(g * u"kg", y * u"percent";
                                                         moisture = w * u"percent")))]),
+
+# ---- Attenuation and alcohol
+
+Calculator("attenuation", "attenuation", "Attenuation and real extract",
+    [Input("og", "Original gravity", "sg", 1.050, 1.001, 1.150, 0.001),
+     Input("fg", "Final gravity", "sg", 1.010, 0.990, 1.150, 0.001)],
+    [Output("apparent", "Apparent attenuation", "%", 1,
+            (og, fg) -> ustrip(u"percent", apparent_attenuation(og * u"sg", fg * u"sg"))),
+     Output("real", "Real attenuation", "%", 1,
+            (og, fg) -> ustrip(u"percent", real_attenuation(og * u"sg", fg * u"sg"))),
+     Output("real_extract", "Real extract", "°P", 2,
+            (og, fg) -> ustrip(u"°P", real_extract(og * u"sg", fg * u"sg"))),
+     Output("abw", "Alcohol by weight", "%", 2,
+            (og, fg) -> ustrip(u"percent", abw(og * u"sg", fg * u"sg")))]),
+
+Calculator("abv", "attenuation", "Alcohol by volume",
+    [Input("og", "Original gravity", "sg", 1.050, 1.001, 1.150, 0.001),
+     Input("fg", "Final gravity", "sg", 1.010, 0.990, 1.150, 0.001)],
+    [Output("abv", "Alcohol by volume", "%", 2,
+            (m, og, fg) -> ustrip(u"percent", abv(m, og * u"sg", fg * u"sg")))];
+    models = ABV_MODELS),
+
+Calculator("final_gravity", "attenuation", "Final gravity from the attenuation",
+    [Input("og", "Original gravity", "sg", 1.050, 1.001, 1.150, 0.001),
+     Input("attenuation", "Apparent attenuation", "%", 75, 0, 100, 0.5)],
+    [Output("fg", "Final gravity", "sg", 4,
+            (og, a) -> ustrip(u"sg", final_gravity(og * u"sg", a * u"percent")))]),
+
+Calculator("apparent_extract", "attenuation", "Apparent extract from the real extract",
+    [Input("oe", "Original extract", "°P", 15, 0.1, 35, 0.1),
+     Input("re", "Real extract", "°P", 5.85, 0, 35, 0.01)],
+    [Output("ae", "Apparent extract", "°P", 2,
+            (oe, re) -> ustrip(u"°P", apparent_extract(oe * u"°P", re * u"°P")))]),
+
+Calculator("real_extract_from_abw", "attenuation", "Real extract from the alcohol by weight",
+    [Input("oe", "Original extract", "°P", 15, 0.1, 35, 0.1),
+     Input("abw", "Alcohol by weight", "%", 4.8, 0, 20, 0.01)],
+    [Output("re", "Real extract", "°P", 2,
+            (oe, w) -> ustrip(u"°P", real_extract_from_abw(oe * u"°P", w * u"percent")))]),
+
+Calculator("calories", "attenuation", "Calories of a beer",
+    [Input("og", "Original gravity", "sg", 1.060, 1.001, 1.150, 0.001),
+     Input("fg", "Final gravity", "sg", 1.015, 0.990, 1.150, 0.001),
+     Input("volume", "Volume", "mL", 330, 0, 2000, 10)],
+    [Output("energy", "Energy", "kcal", 0,
+            (og, fg, v) -> ustrip(u"kcal", calories(og * u"sg", fg * u"sg", v * u"mL")))]),
 
 ]
