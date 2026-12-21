@@ -282,10 +282,20 @@ function mash_ph(grist, water::Unitful.Volume, residual_alkalinity; acids = [])
     alk = milliequivalents(residual_alkalinity) * ustrip(u"L", float(water))
     ph = (num + alk) / den
     for _ in 1:50                       # (the acids give more protons at a higher pH)
-        acid = sum((acid_milliequivalents(a, v; ph) for (a, v) in acids); init = 0.0)
+        acid = _acid_total(acids, ph)
         new = (num + alk - acid) / den
         abs(new - ph) < 1e-10 && return new
         ph = new
     end
     return ph
+end
+
+# the milliequivalents of the `acids` at the pH `ph` (in a function of its own, so that `ph`
+# is not captured by a closure while it changes: its type stays known)
+function _acid_total(acids, ph::Float64)
+    total = 0.0
+    for (a, v) in acids
+        total += acid_milliequivalents(a, v; ph)
+    end
+    return total
 end
