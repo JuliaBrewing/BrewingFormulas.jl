@@ -1,6 +1,6 @@
 # BrewingFormulas
 
-[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://JuliaBrewing.github.io/BrewingFormulas.jl/dev/) [![CI](https://github.com/JuliaBrewing/BrewingFormulas.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/JuliaBrewing/BrewingFormulas.jl/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) ![GitHub repo size](https://img.shields.io/github/repo-size/JuliaBrewing/BrewingFormulas.jl)
+[![Docs stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://JuliaBrewing.github.io/BrewingFormulas.jl/stable/) [![Docs dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://JuliaBrewing.github.io/BrewingFormulas.jl/dev/) [![Calculators](https://img.shields.io/badge/calculators-online-orange.svg)](https://JuliaBrewing.github.io/BrewingFormulas.jl/calculators/) [![CI](https://github.com/JuliaBrewing/BrewingFormulas.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/JuliaBrewing/BrewingFormulas.jl/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) ![GitHub repo size](https://img.shields.io/github/repo-size/JuliaBrewing/BrewingFormulas.jl)
 
 Formulas used in beer brewing calculations, as plain stateless Julia functions working
 with [Unitful.jl](https://github.com/JuliaPhysics/Unitful.jl) quantities and the brewing
@@ -9,8 +9,10 @@ units of [UnitfulBrewing.jl](https://github.com/JuliaBrewing/UnitfulBrewing.jl).
 This package is still **under development** and not yet registered. It is the formula
 layer of the BrewQuiver brewing software.
 
-See the [documentation](https://JuliaBrewing.github.io/BrewingFormulas.jl/dev/) for all the
-formulas, with examples and references.
+See the [documentation](https://JuliaBrewing.github.io/BrewingFormulas.jl/stable/) for all the
+formulas, with examples and references (or the
+[development documentation](https://JuliaBrewing.github.io/BrewingFormulas.jl/dev/), for the
+latest changes on `main`).
 
 The [online calculators](https://juliabrewing.github.io/BrewingFormulas.jl/calculators/) run
 the formulas, compiled to WebAssembly, in the browser.
