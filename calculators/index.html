@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrewingFormulas calculators</title>
+<meta name="description" content="Brewing calculators running the formulas of BrewingFormulas.jl, compiled to WebAssembly, in the browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="calculators.css">
+<script src="calculators.js"></script>
+</head>
+<body>
+<header>
+  <h1>BrewingFormulas calculators</h1>
+  <p>
+    These calculators run the formulas of
+    <a href="https://github.com/JuliaBrewing/BrewingFormulas.jl">BrewingFormulas.jl</a>,
+    compiled to WebAssembly, in your browser: the values are those of the package. Where a
+    formula has several models, they are shown side by side. Each calculator links to the
+    <a href="https://juliabrewing.github.io/BrewingFormulas.jl/stable/">documentation</a>
+    of its formula, with its references.
+  </p>
+</header>
+<main id="calculators">
+  <noscript><p class="calculator-message">The calculators need JavaScript.</p></noscript>
+</main>
+<footer>
+  <p>Built from <span id="built">BrewingFormulas</span>. Inputs are in the units shown; the
+  calculators need Chrome or Edge 130, Firefox 134 or Safari 26.2, or later.</p>
+</footer>
+</body>
+</html>
