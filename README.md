@@ -12,6 +12,9 @@ layer of the BrewQuiver brewing software.
 See the [documentation](https://JuliaBrewing.github.io/BrewingFormulas.jl/dev/) for all the
 formulas, with examples and references.
 
+The [online calculators](https://juliabrewing.github.io/BrewingFormulas.jl/calculators/) run
+the formulas, compiled to WebAssembly, in the browser.
+
 ```julia
 julia> using Unitful, UnitfulBrewing, BrewingFormulas
 

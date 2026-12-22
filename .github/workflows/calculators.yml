@@ -1,0 +1,99 @@
+name: Publish WASM demo
+# The online calculators (wasm/): the formulas compiled to WebAssembly with WasmTarget.jl,
+# probed against native Julia, and published as calculators/ in the gh-pages branch, next to
+# the documentation, at https://juliabrewing.github.io/BrewingFormulas.jl/calculators/.
+#
+# - On pull requests that change the formulas or the calculators: build and probe only.
+# - On each release tag (v*): build, probe and publish, linking to the stable documentation.
+# - Manually (Actions > Publish WASM demo > Run workflow), from main: build, probe and publish,
+#   linking to the development documentation; from another branch: build and probe only.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - src/**
+      - wasm/**
+      - Project.toml
+      - .github/workflows/calculators.yml
+permissions:
+  contents: read
+concurrency:
+  group: calculators-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    # compiles the module of each section (wasm/calculators.jl), runs every entry in Node at
+    # the defaults and at three points inside the ranges, and fails if a module no longer
+    # compiles or a result differs from native Julia; then builds the page into wasm/dist
+    name: Build and probe the calculators
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: write   # for julia-actions/cache to delete its old caches
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13'   # WasmTarget.jl supports Julia 1.12 and 1.13
+      - uses: julia-actions/cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the environment of the calculators
+        run: julia --project=wasm -e 'using Pkg; Pkg.instantiate()'
+      - name: Run the probes
+        run: julia --project=wasm wasm/run.jl
+      - name: Build the page
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then docs=stable; else docs=dev; fi
+          julia --project=wasm wasm/build.jl wasm/dist "https://juliabrewing.github.io/BrewingFormulas.jl/$docs/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calculators
+          path: wasm/dist/
+      - name: Keep the probe modules and rejections
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-build
+          path: wasm/build/
+
+  deploy:
+    name: Publish the calculators
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to push to the gh-pages branch
+    concurrency:
+      group: gh-pages-calculators
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: calculators
+          path: dist
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - name: Replace calculators/ in gh-pages
+        working-directory: gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf calculators
+          cp -r ../dist calculators
+          git add -A calculators
+          if git diff --cached --quiet; then echo "The calculators are unchanged."; exit 0; fi
+          git commit -m "Publish the calculators from ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+          # the documentation is deployed to the same branch: on a conflict, rebase and retry
+          for i in 1 2 3 4 5; do
+            git push origin gh-pages && exit 0
+            sleep $((i * 5))
+            git pull --rebase origin gh-pages
+          done
+          exit 1

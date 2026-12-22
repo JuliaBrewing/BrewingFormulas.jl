@@ -55,6 +55,6 @@ end
 _parse_list(s) = [x == "null" ? nothing : startswith(x, "\"") ? strip(x, '"') : parse(Float64, x)
                   for x in split(strip(strip(s), ['[', ']']), ",")]
 
-sections = isempty(ARGS) ? SECTIONS : ARGS
+sections = isempty(ARGS) ? SECTION_IDS : ARGS
 ok = [probe(s) for s in sections]
 all(ok) || exit(1)

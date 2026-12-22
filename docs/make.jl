@@ -21,18 +21,6 @@ let refs = read(joinpath(@__DIR__, "..", "REFERENCES.md"), String)
     write(joinpath(@__DIR__, "src", "references.md"), header * refs)
 end
 
-# The calculators of the pages: the formulas compiled to WebAssembly with the harness of
-# wasm/ (see "Calculators" in CONTRIBUTING.md), one module per section, with the manifest
-# read by assets/calculators.js. Set BREWINGFORMULAS_CALCULATORS=false to build the docs
-# without them (the pages then say that the calculators could not be loaded).
-if get(ENV, "BREWINGFORMULAS_CALCULATORS", "true") != "false"
-    let wasm = joinpath(@__DIR__, "..", "wasm"), julia = Base.julia_cmd(), t0 = time()
-        run(`$julia --project=$wasm -e "using Pkg; Pkg.instantiate()"`)
-        run(`$julia --project=$wasm $(joinpath(wasm, "build.jl")) $(joinpath(@__DIR__, "src", "assets", "calculators"))`)
-        @info "Calculators built in $(round(Int, time() - t0)) s"
-    end
-end
-
 makedocs(;
     modules = [BrewingFormulas],
     sitename = "BrewingFormulas.jl",
@@ -41,7 +29,6 @@ makedocs(;
         prettyurls = get(ENV, "CI", "false") == "true",
         canonical = "https://JuliaBrewing.github.io/BrewingFormulas.jl",
         edit_link = "main",
-        assets = ["assets/calculators.css", "assets/calculators.js"],
     ),
     pages = [
         "Home" => "index.md",

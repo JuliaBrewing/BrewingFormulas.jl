@@ -1,6 +1,6 @@
 # Everything generated from the table of calculators.jl: the WebAssembly entries, the
 # modules (one per section), the points where the probes compare them with native Julia,
-# and the manifest read by the pages. Included by build.jl and run.jl.
+# and the manifest read by the calculators page. Included by build.jl and run.jl.
 
 using WasmTarget
 include("calculators.jl")
@@ -38,7 +38,11 @@ function define_entries(c::Calculator)
     return entries
 end
 
-const SECTIONS = unique(c.section for c in CALCULATORS)
+# the ids of the sections that have calculators, in the order of the tabs
+const SECTION_IDS = [s for (s, _) in SECTIONS if any(c -> c.section == s, CALCULATORS)]
+let unknown = setdiff(unique(c.section for c in CALCULATORS), first.(SECTIONS))
+    isempty(unknown) || error("calculators of sections not in SECTIONS: $unknown")
+end
 
 calculators(section) = [c for c in CALCULATORS if c.section == section]
 
@@ -80,18 +84,21 @@ _json(x::AbstractDict) = "{" * join((_json(string(k)) * ":" * _json(v) for (k, v
 _json(x::NamedTuple) = _json(Dict(pairs(x)))
 
 """
-    manifest(sizes)
+    manifest(sizes; docs, version, commit)
 
-The manifest of the calculators read by the pages: for each calculator, its module, title,
-inputs, outputs, models and the names of its entries (one row per model, one column per
-output). `sizes` has the size of the module of each section.
+The manifest read by the calculators page: the tabs (sections, in order, with their
+calculators), and for each calculator its module, title, docstring (`doc`), inputs, outputs,
+models and the names of its entries (one row per model, one column per output). `sizes` has
+the size of the module of each section; `docs` is the URL of the documentation the
+calculators link to, and `version` and `commit` say which code the modules were built from.
 """
-function manifest(sizes)
+function manifest(sizes; docs::String, version::String, commit::String)
     calcs = Dict{String, Any}()
     for c in CALCULATORS
         calcs[c.id] = (
             module_ = c.section,
             title = c.title,
+            doc = c.doc,
             inputs = [(name = i.name, label = i.label, unit = i.unit, default = i.default,
                        min = i.min, max = i.max, step = i.step) for i in c.inputs],
             outputs = [(name = o.name, label = o.label, unit = o.unit, digits = o.digits)
@@ -100,7 +107,10 @@ function manifest(sizes)
             exports = [[export_name(c, m, o) for o in c.outputs] for (m, _) in _models(c)],
         )
     end
-    modules = Dict(s => (file = s * ".wasm", bytes = sizes[s]) for s in SECTIONS)
+    modules = Dict(s => (file = s * ".wasm", bytes = sizes[s]) for s in SECTION_IDS)
+    sections = [(id = s, title = t, calculators = [c.id for c in CALCULATORS if c.section == s])
+                for (s, t) in SECTIONS if s in SECTION_IDS]
     # `module` is a keyword in Julia, hence `module_` above
-    return replace(_json((modules = modules, calculators = calcs)), "\"module_\"" => "\"module\"")
+    return replace(_json((docs = docs, version = version, commit = commit, sections = sections,
+                          modules = modules, calculators = calcs)), "\"module_\"" => "\"module\"")
 end
