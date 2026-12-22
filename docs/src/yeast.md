@@ -6,12 +6,8 @@ DocTestSetup = :(using Unitful, UnitfulBrewing, BrewingFormulas)
 
 The number of yeast cells to pitch.
 
-The calculators on this page run these functions, compiled to WebAssembly, in your browser: the values are those of the package.
+These formulas can be tried in the [online calculators](https://juliabrewing.github.io/BrewingFormulas.jl/calculators/#yeast), which run them, compiled to WebAssembly, in the browser.
 
 ```@docs
 pitch_cells
-```
-
-```@raw html
-<div data-calculator="pitch_cells"></div>
 ```
