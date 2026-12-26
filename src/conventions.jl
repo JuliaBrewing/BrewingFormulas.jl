@@ -4,6 +4,7 @@
 const SugarContents = UnitfulBrewing.SugarContents
 const ColorQuantity = UnitfulBrewing.Color
 const CarbonationQuantity = UnitfulBrewing.Carbonation
+const DissolvedGasQuantity = UnitfulBrewing.DissolvedGas
 
 """
     DEFAULT_EQUIVALENCE
@@ -44,6 +45,10 @@ end
 _gravity_error(x) = throw(ArgumentError(
     "a gravity must carry its unit (°P, Brix, sg or gu), got $x; " *
     "e.g. 1.050u\"sg\" or 12u\"°P\""))
+
+_carbonation_error(x) = throw(ArgumentError(
+    "a carbonation must be in volumes of CO₂, got $x; e.g. 2.5u\"volsCO2\" — `vols` " *
+    "counts volumes of dissolved gas of any kind, so it does not say which gas"))
 
 # gravity in degrees Plato, as a plain number
 _plato(x::SugarContents, eq::Equivalence) = float(ustrip(u"°P", x))

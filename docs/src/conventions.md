@@ -32,6 +32,18 @@ BrewingFormulas
   the keyword `eq`, by default `SugarGravityQuad()` from UnitfulBrewing.
 - **Fractions** (attenuation, alpha acids, moisture, ...) are `percent` quantities, or
   plain numbers taken as fractions: `75u"percent"` and `0.75` are the same.
+- **Carbonations** are volumes of CO₂, `volsCO2` (or `volsCO₂`), and results come back in
+  that unit. Plain `vols`, volumes of dissolved gas of any kind, is rejected, since it does
+  not say which gas:
+
+  ```jldoctest
+  julia> carbonation_pressure(2.5u"volsCO2", 38u"°F")
+  11.246172830000003 psi
+
+  julia> carbonation_pressure(2.5u"vols", 38u"°F")
+  ERROR: ArgumentError: a carbonation must be in volumes of CO₂, got 2.5 vols; e.g. 2.5u"volsCO2" — `vols` counts volumes of dissolved gas of any kind, so it does not say which gas
+  [...]
+  ```
 
 ```@docs
 BrewingFormulas.DEFAULT_EQUIVALENCE

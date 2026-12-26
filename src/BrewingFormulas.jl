@@ -23,6 +23,8 @@ in [`DEFAULT_MODELS`](@ref).
   keyword `eq`, `SugarGravityQuad()` by default.
 - Fractions (attenuation, alpha acids, moisture, ...) are accepted as `percent` quantities or
   as plain numbers, which are taken as fractions: `75percent` and `0.75` are the same.
+- Carbonations are volumes of CO₂, `volsCO2`, and come back in that unit. Plain `vols`,
+  volumes of dissolved gas of any kind, is rejected: it does not say which gas.
 """
 module BrewingFormulas
 

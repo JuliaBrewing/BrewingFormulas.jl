@@ -185,20 +185,31 @@ end
 end
 
 @testset "Carbonation" begin
-    @test residual_co2(68u"°F") ≈ 0.8615u"vols" rtol = 1e-4
+    @test residual_co2(68u"°F") ≈ 0.8615u"volsCO2" rtol = 1e-4
     @test residual_co2(20u"°C") ≈ residual_co2(68u"°F")
     @test co2_yield(Sucrose()) ≈ 0.5143 rtol = 1e-3
     @test co2_yield(Glucose()) ≈ 0.4886 rtol = 1e-3
     @test co2_yield(CornSugar()) ≈ 0.4442 rtol = 1e-3
     @test co2_yield(PrimingSugar(0.3)) == 0.3
-    g = priming_sugar(Sucrose(), 20u"L", 2.5u"vols", 20u"°C")
+    g = priming_sugar(Sucrose(), 20u"L", 2.5u"volsCO2", 20u"°C")
     @test g ≈ (2.5 - 0.8614872) * 1.977 * 20 / co2_yield(Sucrose()) * u"g" rtol = 1e-6
-    @test priming_sugar(CornSugar(), 20u"L", 2.5u"vols", 20u"°C") > g
-    @test priming_sugar(Sucrose(), 20u"L", 0.5u"vols", 20u"°C") == 0u"g"
-    # usual force-carbonation charts: about 11-12 psi for 2.5 vols at 38 °F
-    @test 11u"psi" < carbonation_pressure(2.5u"vols", 38u"°F") < 12u"psi"
-    @test carbonation_level(carbonation_pressure(2.5u"vols", 4u"°C"), 4u"°C") ≈ 2.5u"vols"
+    @test priming_sugar(CornSugar(), 20u"L", 2.5u"volsCO2", 20u"°C") > g
+    @test priming_sugar(Sucrose(), 20u"L", 0.5u"volsCO2", 20u"°C") == 0u"g"
+    # usual force-carbonation charts: about 11-12 psi for 2.5 vols of CO₂ at 38 °F
+    @test 11u"psi" < carbonation_pressure(2.5u"volsCO2", 38u"°F") < 12u"psi"
+    @test carbonation_level(carbonation_pressure(2.5u"volsCO2", 4u"°C"), 4u"°C") ≈ 2.5u"volsCO2"
     @test carbonation_level(1u"bar", 4u"°C") ≈ carbonation_level(uconvert(u"psi", 1u"bar"), 4u"°C")
+    # carbonations come back in volumes of CO₂ (𝐂𝐁), not volumes of gas of any kind (𝐃𝐆)
+    @test unit(residual_co2(20u"°C")) === u"volsCO2"
+    @test unit(carbonation_level(12u"psi", 4u"°C")) === u"volsCO2"
+    @test residual_co2(20u"°C") isa UnitfulBrewing.Carbonation
+    @test carbonation_level(12u"psi", 4u"°C") isa UnitfulBrewing.Carbonation
+    @test !(residual_co2(20u"°C") isa UnitfulBrewing.DissolvedGas)
+    # plain `vols` does not say which gas, so it is rejected, pointing at `volsCO2`
+    @test_throws ArgumentError priming_sugar(Sucrose(), 20u"L", 2.5u"vols", 20u"°C")
+    @test_throws ArgumentError carbonation_pressure(2.5u"vols", 4u"°C")
+    @test_throws "volsCO2" priming_sugar(Sucrose(), 20u"L", 2.5u"vols", 20u"°C")
+    @test_throws "volsCO2" carbonation_pressure(2.5u"vols", 4u"°C")
 end
 
 @testset "Water" begin

@@ -6,7 +6,7 @@ WasmTarget = "9f3a1415-1112-405b-ae89-c61daf9872bd"
 
 [sources]
 BrewingFormulas = {path = ".."}
-UnitfulBrewing = {rev = "main", url = "https://github.com/JuliaBrewing/UnitfulBrewing.jl"}
+UnitfulBrewing = {rev = "v0.2.0", url = "https://github.com/JuliaBrewing/UnitfulBrewing.jl"}
 WasmTarget = {rev = "main", url = "https://github.com/GroupTherapyOrg/WasmTarget.jl"}
 
 [compat]
