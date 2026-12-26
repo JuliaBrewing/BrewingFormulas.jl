@@ -44,8 +44,8 @@ co2_yield(::CornSugar) = 2 * _M_CO2 / 198.171
 """
     residual_co2(temperature)
 
-The CO₂, in `vols`, remaining dissolved in a beer after fermentation at `temperature` (the
-highest temperature reached after fermentation), at 1 atm:
+The CO₂, in `volsCO2`, remaining dissolved in a beer after fermentation at `temperature`
+(the highest temperature reached after fermentation), at 1 atm:
 `3.0378 - 0.050062 T + 0.00026555 T²`, with `T` in °F.
 
 # References
@@ -55,24 +55,27 @@ highest temperature reached after fermentation), at 1 atm:
 
 ```jldoctest
 julia> residual_co2(20u"°C")
-0.8614871999999993 vols
+0.8614871999999993 volsCO₂
 ```
 """
 function residual_co2(temperature::Unitful.Temperature)
     t = _val(u"°F", temperature)
-    return (3.0378 - 0.050062t + 0.00026555t^2) * u"vols"
+    return (3.0378 - 0.050062t + 0.00026555t^2) * u"volsCO2"
 end
 
 """
     priming_sugar(sugar, volume, target, temperature)
 
 The mass, in `g`, of priming `sugar` to bring a `volume` of beer, fermented up to
-`temperature`, to the `target` carbonation (in `vols`), using 1 vols = 1.977 g/L of CO₂.
+`temperature`, to the `target` carbonation (in `volsCO2`), using 1 volsCO2 = 1.977 g/L of CO₂.
 
 The mass of sugar follows from the stoichiometry of its fermentation (see
 [`co2_yield`](@ref)). Hall's formula `PS = 15.195 V(gal) (CD - CD₀)`, in grams of corn sugar,
 corresponds to anhydrous glucose; here [`CornSugar`](@ref) is dextrose monohydrate, as
 usually sold, which needs about 10% more. Use [`Glucose`](@ref) for Hall's values.
+
+A `target` in `vols` is rejected: `vols` counts volumes of dissolved gas of any kind, so it
+does not say which gas.
 
 # References
 
@@ -80,28 +83,34 @@ usually sold, which needs about 10% more. Use [`Glucose`](@ref) for Hall's value
   pp. 54–61, Equation 29.
 
 ```jldoctest
-julia> priming_sugar(CornSugar(), 20u"L", 2.5u"vols", 20u"°C")
+julia> priming_sugar(CornSugar(), 20u"L", 2.5u"volsCO2", 20u"°C")
 145.86469026359262 g
 ```
 """
 function priming_sugar(sugar::AbstractPrimingSugar, volume::Unitful.Volume,
                        target::CarbonationQuantity, temperature::Unitful.Temperature)
-    Δ = max(0u"vols", uconvert(u"vols", target) - residual_co2(temperature))
+    Δ = max(0u"volsCO2", uconvert(u"volsCO2", target) - residual_co2(temperature))
     co2 = uconvert(u"g/L", Δ, CarbonationDensity()) * volume
     return uconvert(u"g", co2 / co2_yield(sugar))
 end
+
+priming_sugar(::AbstractPrimingSugar, ::Unitful.Volume, target::DissolvedGasQuantity,
+              ::Unitful.Temperature) = _carbonation_error(target)
 
 """
     carbonation_pressure(level, temperature)
 
 The gauge pressure, in `psi`, of CO₂ to force carbonate a beer at `temperature` to the
-given carbonation `level` (in `vols`), from the fit of the carbonation charts used by most
-brewing calculators (`T` in °F, `V` in vols, `P` in psig):
+given carbonation `level` (in `volsCO2`), from the fit of the carbonation charts used by
+most brewing calculators (`T` in °F, `V` in volumes of CO₂, `P` in psig):
 
     P = -16.6999 - 0.0101059 T + 0.00116512 T² + 0.173354 T V + 4.24267 V - 0.0684226 V².
 
+A `level` in `vols` is rejected: `vols` counts volumes of dissolved gas of any kind, so it
+does not say which gas.
+
 ```jldoctest
-julia> carbonation_pressure(2.5u"vols", 38u"°F")
+julia> carbonation_pressure(2.5u"volsCO2", 38u"°F")
 11.246172830000003 psi
 ```
 
@@ -112,15 +121,18 @@ julia> carbonation_pressure(2.5u"vols", 38u"°F")
   solubility tables such as those of the ASBC).
 """
 function carbonation_pressure(level::CarbonationQuantity, temperature::Unitful.Temperature)
-    t, v = _val(u"°F", temperature), _val(u"vols", level)
+    t, v = _val(u"°F", temperature), _val(u"volsCO2", level)
     p = -16.6999 - 0.0101059t + 0.00116512t^2 + 0.173354t * v + 4.24267v - 0.0684226v^2
     return p * u"psi"
 end
 
+carbonation_pressure(level::DissolvedGasQuantity, ::Unitful.Temperature) =
+    _carbonation_error(level)
+
 """
     carbonation_level(pressure, temperature)
 
-The carbonation, in `vols`, reached at equilibrium under the gauge `pressure` of CO₂ at
+The carbonation, in `volsCO2`, reached at equilibrium under the gauge `pressure` of CO₂ at
 `temperature`; the inverse of [`carbonation_pressure`](@ref).
 """
 function carbonation_level(pressure::Unitful.Pressure, temperature::Unitful.Temperature)
@@ -130,5 +142,5 @@ function carbonation_level(pressure::Unitful.Pressure, temperature::Unitful.Temp
     c = -16.6999 - 0.0101059t + 0.00116512t^2 - p
     Δ = b^2 - 4a * c
     Δ < 0 && throw(DomainError(pressure, "no carbonation level for this pressure"))
-    return (-b + sqrt(Δ)) / (2a) * u"vols"    # the smaller, physical root (a < 0)
+    return (-b + sqrt(Δ)) / (2a) * u"volsCO2"    # the smaller, physical root (a < 0)
 end

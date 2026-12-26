@@ -40,6 +40,9 @@ julia> wort_color([4u"kg" => 3u"°L", 0.3u"kg" => 120u"EBC"], 20u"L")
   UnitfulBrewing. Results derived from a gravity come back in the same unit family.
 - Fractions (attenuation, alpha acids, moisture, ...) are `percent` quantities or plain
   numbers taken as fractions: `75u"percent"` and `0.75` are the same.
+- Carbonations are volumes of CO₂, `volsCO2` (or `volsCO₂`), and results come back in that
+  unit. Plain `vols`, volumes of dissolved gas of any kind, is rejected: it does not say
+  which gas.
 
 ## Models
 
