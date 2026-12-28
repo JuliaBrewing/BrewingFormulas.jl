@@ -21,6 +21,35 @@ using BrewingFormulas
     @test unit(final_gravity(12u"Brix", 0.75)) == u"Brix"
 end
 
+# a model from another package, for the methods that are not defined here
+struct UnnamedModel <: BitternessModel end
+
+@testset "Models" begin
+    # every model has its name, including the two sugar contents ↔ gravity equivalences
+    @test model_name(SugarGravity()) == "SugarGravity"
+    @test model_name(SugarGravityQuad()) == "SugarGravityQuad"
+    @test model_name(Tinseth()) == "Tinseth"
+    @test model_name(Rager()) == "Rager"
+    @test model_name(Morey()) == "Morey"
+    @test model_name(Daniels()) == "Daniels"
+    @test model_name(Mosher()) == "Mosher"
+    @test model_name(DrueyDaniels()) == "DrueyDaniels"
+    @test model_name(DrueyNoonan()) == "DrueyNoonan"
+    @test model_name(Balling()) == "Balling"
+    @test model_name(SimpleABV()) == "SimpleABV"
+    @test model_name(TerrillLinear()) == "TerrillLinear"
+    @test model_name(TerrillCubic()) == "TerrillCubic"
+
+    # the defaults are named too, and the name is a String known at compile time
+    @test all(m -> model_name(m) isa String, values(DEFAULT_MODELS))
+    @test map(model_name, values(DEFAULT_MODELS)) ==
+          ("SugarGravityQuad", "Tinseth", "Morey", "Balling", "TerrillCubic")
+    @test @inferred(model_name(DEFAULT_MODELS.bitterness)) == "Tinseth"
+
+    # no fallback: a model from elsewhere needs its own method
+    @test_throws MethodError model_name(UnnamedModel())
+end
+
 @testset "Gravity and extract" begin
     @test plato(1.040u"sg") ≈ 9.99224u"°P"                        # UnitfulBrewing docs
     @test plato(1.040u"sg"; eq = SugarGravity()) ≈ 9.961538461538483u"°P"

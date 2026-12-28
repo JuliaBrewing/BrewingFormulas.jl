@@ -72,11 +72,24 @@ julia> srm(Daniels(), 10)
 | alcohol by volume | [`Balling`](@ref), [`SimpleABV`](@ref) | `Balling()` |
 | refractometer final gravity | [`TerrillCubic`](@ref), [`TerrillLinear`](@ref) | `TerrillCubic()` |
 
+Each model also has a name, [`model_name`](@ref), the string to show in an interface or to
+write to a file such as a BeerJSON recipe:
+
+```jldoctest
+julia> model_name(Rager())
+"Rager"
+
+julia> model_name(DEFAULT_MODELS.bitterness)
+"Tinseth"
+```
+
 New models are added by defining a subtype of the corresponding abstract type and a method
-for it, without changing this package.
+for it, without changing this package; `model_name` is one of the methods to define, as it
+has no fallback.
 
 ```@docs
 DEFAULT_MODELS
+model_name
 AbstractModel
 BitternessModel
 Tinseth
