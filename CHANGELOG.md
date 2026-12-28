@@ -4,7 +4,7 @@ Notable changes to BrewingFormulas.jl, newest first. The version numbers follow
 [Julia's semantic versioning](https://pkgdocs.julialang.org/v1/compatibility/), in which a
 breaking change below 1.0 raises the minor version.
 
-## Unreleased
+## v0.2.1
 
 ### Added
 
