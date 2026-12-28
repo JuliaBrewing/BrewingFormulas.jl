@@ -58,8 +58,12 @@ in `DEFAULT_MODELS` is used.
 | alcohol by volume | `Balling`, `SimpleABV` | `Balling()` |
 | refractometer final gravity | `TerrillCubic`, `TerrillLinear` | `TerrillCubic()` |
 
+Each model has a name, `model_name(Rager()) == "Rager"`, to show in an interface or write to
+a file.
+
 New models are added by subtyping, e.g. `struct MyModel <: BitternessModel end`, and
-defining `BrewingFormulas.utilization(::MyModel, gravity, time; eq)`.
+defining `BrewingFormulas.utilization(::MyModel, gravity, time; eq)` and
+`BrewingFormulas.model_name(::MyModel)`.
 
 ## References
 

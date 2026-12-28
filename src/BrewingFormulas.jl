@@ -52,6 +52,7 @@ export AbstractModel, BitternessModel, ColorModel, ABVModel, RefractometerModel
 export Tinseth, Rager, Morey, Daniels, Mosher, DrueyDaniels, DrueyNoonan, Balling, SimpleABV
 export TerrillLinear, TerrillCubic, DEFAULT_MODELS
 export SugarGravity, SugarGravityQuad
+export model_name
 
 # gravity and extract
 export plato, specific_gravity, extract_mass, gravity_from_extract, volume_for_gravity

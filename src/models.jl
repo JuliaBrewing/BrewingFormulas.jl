@@ -8,7 +8,11 @@ corresponding methods, e.g.
 ```julia
 struct MyUtilization <: BitternessModel end
 BrewingFormulas.utilization(::MyUtilization, gravity, time; eq = SugarGravityQuad()) = ...
+BrewingFormulas.model_name(::MyUtilization) = "MyUtilization"
 ```
+
+[`model_name`](@ref) is one of those methods, and has no fallback: a model without it has no
+name.
 
 The sources of the formulas are given in each docstring and collected in the file
 `REFERENCES.md` of the package.
@@ -241,3 +245,67 @@ const DEFAULT_MODELS = (
     abv = Balling(),
     refractometer = TerrillCubic(),
 )
+
+"""
+    model_name(model)
+
+The name of a model, as a `String`, for display and for writing it to a file:
+
+| Model | Name |
+|:----- |:---- |
+| `SugarGravity()` | `"SugarGravity"` |
+| `SugarGravityQuad()` | `"SugarGravityQuad"` |
+| `Tinseth()` | `"Tinseth"` |
+| `Rager()` | `"Rager"` |
+| `Morey()` | `"Morey"` |
+| `Daniels()` | `"Daniels"` |
+| `Mosher()` | `"Mosher"` |
+| `DrueyDaniels()` | `"DrueyDaniels"` |
+| `DrueyNoonan()` | `"DrueyNoonan"` |
+| `Balling()` | `"Balling"` |
+| `SimpleABV()` | `"SimpleABV"` |
+| `TerrillLinear()` | `"TerrillLinear"` |
+| `TerrillCubic()` | `"TerrillCubic"` |
+
+```jldoctest
+julia> model_name(Tinseth())
+"Tinseth"
+
+julia> model_name(DEFAULT_MODELS.color)
+"Morey"
+```
+
+The sugar contents ↔ gravity equivalences `SugarGravity` and `SugarGravityQuad` come from
+UnitfulBrewing, and have a name here because they are models all the same, chosen by the
+keyword `eq` and part of [`DEFAULT_MODELS`](@ref).
+
+There is one method per model, each returning a literal, and no fallback: a model from
+another package needs its own method, like the other methods that make it a model (see
+[`AbstractModel`](@ref)), and `model_name` on a model without one is a `MethodError`.
+A fallback on `nameof(typeof(model))` would look up the name at run time, which does not
+work where the package is compiled ahead of time, as in a WebAssembly build.
+"""
+function model_name end
+
+# sugar contents ↔ gravity, from UnitfulBrewing
+model_name(::SugarGravity) = "SugarGravity"
+model_name(::SugarGravityQuad) = "SugarGravityQuad"
+
+# bitterness
+model_name(::Tinseth) = "Tinseth"
+model_name(::Rager) = "Rager"
+
+# color
+model_name(::Morey) = "Morey"
+model_name(::Daniels) = "Daniels"
+model_name(::Mosher) = "Mosher"
+model_name(::DrueyDaniels) = "DrueyDaniels"
+model_name(::DrueyNoonan) = "DrueyNoonan"
+
+# alcohol by volume
+model_name(::Balling) = "Balling"
+model_name(::SimpleABV) = "SimpleABV"
+
+# refractometer
+model_name(::TerrillLinear) = "TerrillLinear"
+model_name(::TerrillCubic) = "TerrillCubic"
